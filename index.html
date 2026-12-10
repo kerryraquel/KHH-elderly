@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Kaohsiung Weekend Trip · 長輩慢活版</title>
+
+<!-- 網頁一般 Favicon -->
+<link rel="icon" type="image/avif" href="https://raw.githubusercontent.com/kerryraquel/KHH/2f5686b9b899601df98de7c3e4270db7ef8d0472/%E5%A4%A7%E6%B8%AF%E6%A9%8B.avif">
+
+<!-- Apple 專用：iOS 加入主畫面專屬 Icon 標籤 -->
+<link rel="apple-touch-icon" href="https://raw.githubusercontent.com/kerryraquel/KHH/2f5686b9b899601df98de7c3e4270db7ef8d0472/%E5%A4%A7%E6%B8%AF%E6%A9%8B.avif">
+
+<!-- Tailwind CSS 與 Font Awesome -->
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Roboto+Mono:wght@500&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --primary: #2563eb;
+  --bg-color: #f1f5f9;
+  --glass-bg: rgba(255, 255, 255, 0.9);
+  --glass-border: rgba(255, 255, 255, 0.55);
+}
+
+body {
+  font-family: 'Noto Sans TC', sans-serif;
+  background-color: var(--bg-color);
+  color: #334155;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app-bg {
+  background-image: url('https://raw.githubusercontent.com/kerryraquel/KHH/a31d71555a45a02a874ea9e64dfdc069e187d017/648802_0.jpg');
+  background-size: cover;
+  background-position: center center;
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+}
+
+.app-overlay {
+  background: linear-gradient(to bottom, rgba(241, 245, 249, 0.25) 0%, rgba(241, 245, 249, 0.55) 100%);
+  position: fixed; inset: 0; z-index: -1;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.glass-card {
+  background: var(--glass-bg);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  border-radius: 1.25rem;
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.timeline { position: relative; padding-left: 1.5rem; border-left: 2px solid #e2e8f0; margin-left: 0.5rem; }
+.timeline-item { position: relative; margin-bottom: 2rem; }
+.timeline-item:last-child { margin-bottom: 0; }
+.timeline-dot {
+  position: absolute; left: -1.95rem; top: 0.35rem;
+  width: 14px; height: 14px;
+  background: var(--primary); border: 3px solid #fff;
+  border-radius: 50%; box-shadow: 0 0 0 2px #bfdbfe;
+}
+.timeline-dot.food { background: #f59e0b; box-shadow: 0 0 0 2px #fde68a; }
+.timeline-dot.arch { background: #7c3aed; box-shadow: 0 0 0 2px #ddd6fe; }
+.timeline-dot.walk { background: #10b981; box-shadow: 0 0 0 2px #a7f3d0; }
+.timeline-dot.ferry { background: #0ea5e9; box-shadow: 0 0 0 2px #bae6fd; }
+.timeline-dot.night { background: #1e3a8a; box-shadow: 0 0 0 2px #93c5fd; }
+.timeline-dot.relax { background: #ec4899; box-shadow: 0 0 0 2px #fbcfe8; }
+.timeline-dot.alert { background: #f97316; box-shadow: 0 0 0 2px #ffedd5; }
+
+.transport-tag, .alert-tag {
+  display: inline-block; font-size: 0.78rem; padding: 8px 12px;
+  border-radius: 8px; margin-top: 8px; font-weight: 600; line-height: 1.45; width: 100%;
+}
+.transport-tag { background-color: #eff6ff; color: #3b82f6; border: 1px solid #dbeafe; }
+.alert-tag { background: linear-gradient(to right, #fff7ed, #fffbeb); color: #c2410c; font-weight: 700; border: 1px solid #fed7aa; box-shadow: 0 2px 4px rgba(234, 88, 12, 0.05); }
+.transport-tag i, .alert-tag i { margin-right: 4px; width: 14px; text-align: center; }
+
+.day-scroll { display: flex; overflow-x: auto; gap: 0.75rem; padding: 0.5rem 0.25rem 1rem 0.25rem; scrollbar-width: none; }
+.day-scroll::-webkit-scrollbar { display: none; }
+.day-tab {
+  flex: 0 0 auto; min-width: 68px; height: 76px; background: rgba(255, 255, 255, 0.92);
+  border-radius: 1rem; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05); transition: all 0.2s ease; border: 1px solid transparent; cursor: pointer;
+}
+
+.flight-card-minimal { background: rgba(255, 255, 255, 0.95); border-radius: 1rem; padding: 1.5rem; margin-bottom: 1rem; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; position: relative; overflow: hidden; }
+.flight-card-minimal::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: #2563eb; }
+.flight-header { display: flex; justify-content: space-between; margin-bottom: 1rem; align-items: center; }
+.airline-tag { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 600; color: #64748b; }
+.flight-body { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+.flight-time { font-size: 1.75rem; font-weight: 800; color: #0f172a; line-height: 1; }
+.flight-city { font-size: 0.85rem; font-weight: 600; color: #64748b; margin-top: 4px; }
+.flight-route { flex: 1; display: flex; align-items: center; padding: 0 1rem; position: relative; flex-direction: column; }
+.route-line { width: 100%; height: 2px; background: #e2e8f0; position: relative; }
+.route-plane { position: absolute; top: -6px; left: 50%; transform: translateX(-50%); color: #2563eb; background: #fff; padding: 0 6px; font-size: 0.8rem; }
+
+.bottom-nav-container { position: fixed; bottom: 0; left: 0; right: 0; padding: 0 1rem 1.5rem 1rem; z-index: 50; pointer-events: none; }
+.bottom-nav {
+  pointer-events: auto; display: flex; justify-content: space-between;
+  background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px); border-radius: 2rem; padding: 0.5rem 1.5rem;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.15); max-width: 400px; margin: 0 auto;
+}
+.nav-btn {
+  display: flex; flex-direction: column; align-items: center; cursor: pointer;
+  background: none; border: none; color: #94a3b8; font-size: 0.7rem; font-weight: 600; padding: 0.5rem; gap: 4px; transition: 0.3s;
+}
+.nav-btn i { font-size: 1.25rem; margin-bottom: 2px; }
+
+.css-tab-input { display: none; }
+.tab-content { display: none; animation: fadeIn 0.3s ease; }
+.day-content { display: none; animation: fadeIn 0.3s ease; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+#nav-plan:checked ~ .app-wrapper #content-plan,
+#nav-flight:checked ~ .app-wrapper #content-flight,
+#nav-expense:checked ~ .app-wrapper #content-expense,
+#nav-info:checked ~ .app-wrapper #content-info { display: block; }
+
+#nav-plan:checked ~ .bottom-nav-container .label-plan,
+#nav-flight:checked ~ .bottom-nav-container .label-flight,
+#nav-expense:checked ~ .bottom-nav-container .label-expense,
+#nav-info:checked ~ .bottom-nav-container .label-info { color: var(--primary); }
+
+#day-1:checked ~ .app-wrapper #content-plan #day-content-1,
+#day-2:checked ~ .app-wrapper #content-plan #day-content-2,
+#day-3:checked ~ .app-wrapper #content-plan #day-content-3 { display: block; }
+
+#day-1:checked ~ .app-wrapper #content-plan .day-tab-1,
+#day-2:checked ~ .app-wrapper #content-plan .day-tab-2,
+#day-3:checked ~ .app-wrapper #content-plan .day-tab-3 {
+  background: #2563eb; color: white;
+  box-shadow: 0 8px 16px rgba(37, 99, 235, 0.3);
+  transform: translateY(-2px);
+  border: 1px solid rgba(255,255,255,0.2);
+}
+</style>
+</head>
+
+<body>
+  <div class="app-bg"></div>
+  <div class="app-overlay"></div>
+
+  <input type="radio" name="main-nav" id="nav-plan" class="css-tab-input" checked>
+  <input type="radio" name="main-nav" id="nav-flight" class="css-tab-input">
+  <input type="radio" name="main-nav" id="nav-expense" class="css-tab-input">
+  <input type="radio" name="main-nav" id="nav-info" class="css-tab-input">
+
+  <input type="radio" name="day-nav" id="day-1" class="css-tab-input" checked>
+  <input type="radio" name="day-nav" id="day-2" class="css-tab-input">
+  <input type="radio" name="day-nav" id="day-3" class="css-tab-input">
+
+  <div class="app-wrapper max-w-md mx-auto px-4 pt-6 pb-32 relative z-10">
+    <header class="flex justify-between items-start mb-6">
+      <div class="drop-shadow-md pt-1">
+        <h1 class="text-xl font-black text-slate-900 tracking-tight leading-tight" style="text-shadow: 0 2px 4px rgba(255,255,255,0.8);">Kaohsiung<br>Weekend Trip · 長輩版</h1>
+      </div>
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center justify-end gap-2 text-slate-800 bg-white/80 backdrop-blur-sm px-2.5 py-1 rounded-full shadow-sm w-28">
+          <div class="text-right flex-1">
+            <div class="text-[10px] font-bold text-slate-500">KHH</div>
+            <div class="font-bold text-sm leading-none">26°C</div>
+          </div>
+          <i class="fa-solid fa-sun text-lg text-orange-500 w-5 text-center"></i>
+        </div>
+      </div>
+    </header>
+
+    <!-- 1. 📅 規劃與行程 (PLAN) -->
+    <section id="content-plan" class="tab-content">
+      <div class="glass-card !py-3 !px-4 mb-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="bg-blue-100 text-blue-600 w-8 h-8 rounded-full flex items-center justify-center">
+            <i class="fa-solid fa-hourglass-half text-sm"></i>
+          </div>
+          <div class="text-xs font-bold text-slate-800">Trip Dates: 11 Dec - 13 Dec, 2026</div>
+        </div>
+        <div id="countdown-badge" class="bg-blue-600 text-white text-[11px] font-extrabold px-2.5 py-1 rounded-full shadow-sm">
+          倒數計算中...
+        </div>
+      </div>
+
+      <div class="glass-card mb-4 !border-red-200 !bg-red-50/90">
+        <h3 class="text-sm font-bold text-red-600 mb-2 flex items-center"><i class="fa-solid fa-triangle-exclamation mr-2"></i> 出發前必做＆長輩慢活提醒！</h3>
+        <ul class="text-sm text-red-900 font-bold space-y-1 ml-6 list-disc">
+          <li>提前申請及列印入台證、兌換台幣現金、開通台灣 eSIM</li>
+          <li>全程以鹽埕／港灣為主場，減少跨區奔波與趕場</li>
+          <li>預留充足坐低休息、洗手間及搭車緩衝時間</li>
+        </ul>
+      </div>
+
+      <div class="day-scroll">
+        <label for="day-1" class="day-tab day-tab-1">
+          <div class="text-[10px] font-black tracking-wider opacity-70">FRI</div>
+          <div class="text-xl font-black leading-none my-0.5">11</div>
+          <div class="text-[9px] opacity-80 uppercase">Day 1</div>
+        </label>
+        <label for="day-2" class="day-tab day-tab-2">
+          <div class="text-[10px] font-black tracking-wider opacity-70">SAT</div>
+          <div class="text-xl font-black leading-none my-0.5">12</div>
+          <div class="text-[9px] opacity-80 uppercase">Day 2</div>
+        </label>
+        <label for="day-3" class="day-tab day-tab-3">
+          <div class="text-[10px] font-black tracking-wider opacity-70">SUN</div>
+          <div class="text-xl font-black leading-none my-0.5">13</div>
+          <div class="text-[9px] opacity-80 uppercase">Day 3</div>
+        </label>
+      </div>
+
+      <!-- Day 1 Content -->
+      <div id="day-content-1" class="day-content glass-card mt-2">
+        <div class="flex justify-between items-end mb-6 border-b border-slate-200 pb-3">
+          <div><h2 class="text-lg font-bold text-slate-900 flex items-center">Kaohsiung · 港邊與元啡驢派慢行<span class="ml-2 text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">Dec 11</span></h2></div>
+        </div>
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-dot walk"></div>
+            <div class="flex flex-col">
+              <div class="flex items-baseline gap-2 mb-1">
+                <span class="text-sm font-black text-blue-600 font-mono">13:50</span>
+                <span class="text-base font-bold text-slate-900"><i class="fa-solid fa-person-walking-luggage text-emerald-500 mr-1 text-xs"></i>抵達小港機場 ➔ 嬉月地景酒店</span>
+              </div>
+              <span class="text-sm leading-relaxed p-2 rounded-lg border mb-1 block bg-emerald-50/90 border-emerald-100 text-slate-700 font-medium">辦理入住、放好行李，先讓長輩坐低飲啖水抖一陣，唔急住趕路。</span>
+              <div class="transport-tag"><span class="text-slate-500">交通:</span> 捷運紅線轉橘線至鹽埕埔站(O2)約20分，出站走4分；若長輩較攰可搭計程車／Uber直達酒店。</div>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-dot relax"></div>
+            <div class="flex flex-col">
+              <div class="flex items-baseline gap-2 mb-1">
+                <span class="text-sm font-black text-blue-600 font-mono">15:15</span>
+                <span class="text-base font-bold text-slate-900"><i class="fa-solid fa-mug-hot text-pink-500 mr-1 text-xs"></i>元啡驢派 坐低歇腳</span>
+              </div>
+              <span class="text-sm leading-relaxed p-2 rounded-lg border mb-1 block bg-pink-50/90 border-pink-100 text-slate-700 font-medium">必去元啡驢派坐定定食件鹹派、甜品同飲杯咖啡，趁傍晚未收鋪前慢慢享受。</span>
+              <div class="transport-tag"><span class="text-slate-500">步行/短程:</span> 位於鹽埕區建國四路，注意一般18:00收鋪（週三公休），座位較少建議提早前往。</div>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-dot arch"></div>
+            <div class="flex flex-col">
+              <div class="flex items-baseline gap-2 mb-1">
+                <span class="text-sm font-black text-blue-600 font-mono">16:45</span>
+                <span class="text-base font-bold text-slate-900"><i class="fa-solid fa-bridge text-purple-500 mr-1 text-xs"></i>大港橋＆港邊散步看黃昏</span>
+              </div>
+              <span class="text-sm leading-relaxed p-2 rounded-lg border mb-1 block bg-purple-50/90 border-purple-100 text-slate-700 font-medium">沿港灣平坦路面慢慢行，睇黃昏轉亮燈；週五至週日19:00有旋轉開合秀，視乎長輩精神決定留到幾點。</span>
+              <div class="transport-tag"><span class="text-slate-500">步行/輕軌:</span> 鹽埕港區路線平坦，唔使長距離趕路，攰就可以隨時停低吹海風。</div>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-dot food"></div>
+            <div class="flex flex-col">
+              <div class="flex items-baseline gap-2 mb-1">
+                <span class="text-sm font-black text-blue-600 font-mono">19:00</span>
+                <span class="text-base font-bold text-slate-900"><i class="fa-solid fa-utensils text-amber-500 mr-1 text-xs"></i>鹽埕／酒店附近晚餐＆買台啤18天生啤</span>
+              </div>
+              <span class="text-sm leading-relaxed p-2 rounded-lg border mb-1 block bg-amber-50/90 border-amber-100 text-slate-700 font-medium">揀鹽埕區附近易坐、少排隊嘅餐廳或熱炒食晚飯，順路去超商買台啤18天生啤。</span>
+              <div class="transport-tag"><span class="text-slate-500">步行/短程:</span> 減少夜晚搭長途捷運折返，食完可以早啲返酒店抖。</div>
+              <div class="alert-tag"><i class="fa-solid fa-beer-mug-empty"></i> 必買：台啤18天生啤（記得放雪櫃／保冷）！</div>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-dot night"></div>
+            <div class="flex flex-col">
+              <div class="flex items-baseline gap-2 mb-1">
+                <span class="text-sm font-black text-blue-600 font-mono">20:45</span>
+                <span class="text-base font-bold text-slate-900"><i class="fa-solid fa-moon text-blue-800 mr-1 text-xs"></i>返回 嬉月地景酒店休息</span>
+              </div>
+              <span class="text-sm leading-relaxed p-2 rounded-lg border mb-1 block bg-blue-50/90 border-blue-100 text-slate-700 font-medium">早啲返酒店梳洗休息，為翌日晚宴儲備體力。</span>
+              <div class="transport-tag"><span class="text-slate-500">步行:</span> 返鹽埕埔(O2)周邊步行約4分回酒店。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Day 2 Content -->
+      <div id="day-content-2" class="day-content glass-card mt-2">
+        <div class="flex justify-between items-end mb-6 border-b border-slate-200 pb-3">
+          <div><h2 class="text-lg font-bold text-slate-900 flex items-center">Kaohsiung · 港灣生果＆鳳山晚宴<span class="ml-2 text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">Dec 12</span></h2></div>
+        </div>
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-dot food"></div>
+            <div class="flex flex-col">
+              <div class="flex items-baseline gap-2 mb-1"><span class="text-sm font-black text-blue-600 font-mono">10:30</span><span class="text-base font-bold text-slate-900"><i class="fa-solid fa-utensils text-amber-500 mr-1 text-xs"></i>嬉月 ➔ 大ㄎㄡ米粉湯</span></div>
+              <span class="text-sm leading-relaxed p-2 rounded-lg border mb-1 block bg-amber-50/90 border-amber-100 text-slate-700 font-medium">食暖胃地道早午餐，唔使趕住11點前起身。</span>
+              <div class="transport-tag"><span class="text-slate-500">步行:</span> 酒店附近步行約6至8分鐘（留意營業時間07:30–13:00）。</div>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-dot walk"></div>
+            <div class="flex flex-col">
+              <div class="flex items-baseline gap-2 mb-1"><span class="text-sm font-black text-blue-600 font-mono">12:00</span><span class="text-base font-bold text-slate-900"><i class="fa-solid fa-apple-whole text-emerald-500 mr-1 text-xs"></i>買台灣生果 ➔ 駁二／高流輕鬆行</span></div>
+              <span class="text-sm leading-relaxed p-2 rounded-lg border mb-1 block bg-emerald-50/90 border-emerald-100 text-slate-700 font-medium">去鹽埕區買新鮮台灣生果（現切盒裝或全聯有冷氣明碼標價），再喺駁二／高流一帶平坦港邊慢慢行、睇海景，唔過海去旗津都一樣舒服。</span>
+              <div class="transport-tag"><span class="text-slate-500">步行/輕軌:</span> 全程平坦好行，長輩可以隨時坐低抖氣，比搭渡輪再走旗津山路輕鬆好多。</div>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-dot relax"></div>
+            <div class="flex flex-col">
+              <div class="flex items-baseline gap-2 mb-1"><span class="text-sm font-black text-blue-600 font-mono">14:30</span><span class="text-base font-bold text-slate-900"><i class="fa-solid fa-spa text-pink-500 mr-1 text-xs"></i>離好珈琲 坐定定抖下</span></div>
+              <span class="text-sm leading-relaxed p-2 rounded-lg border mb-1 block bg-pink-50/90 border-pink-100 text-slate-700 font-medium">喺莒光街離好珈琲坐低飲杯咖啡、食件蛋糕休息，順便食定少少嘢墊肚。</span>
+              <div class="transport-tag"><span class="text-slate-500">步行:</span> 位於鹽埕區莒光街，週六營業至19:00，附近行4分即可返酒店。</div>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-dot night"></div>
+            <div class="flex flex-col">
+              <div class="flex items-baseline gap-2 mb-1"><span class="text-sm font-black text-blue-600 font-mono">15:45</span><span class="text-base font-bold text-slate-900"><i class="fa-solid fa-moon text-blue-800 mr-1 text-xs"></i>返嬉月地景酒店 梳洗換裝</span></div>
+              <span class="text-sm leading-relaxed p-2 rounded-lg border mb-1 block bg-blue-50/90 border-blue-100 text-slate-700 font-medium">預留充足時間畀長輩梳洗、換裝同抖氣，唔好趕到最後一刻。</span>
+              <div class="transport-tag"><span class="text-slate-500">步行:</span> 由離好珈琲行約4分鐘返酒店。</div>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-dot food"></div>
+            <div class="flex flex-col">
+              <div class="flex items-baseline gap-2 mb-1"><span class="text-sm font-black text-blue-600 font-mono">16:30</span><span class="text-base font-bold text-slate-900"><i class="fa-solid fa-utensils text-amber-500 mr-1 text-xs"></i>出發前往 鳳邑開漳聖王廟（17:30入場 / 18:30開席）</span></div>
+              <span class="text-sm leading-relaxed p-2 rounded-lg border mb-1 block bg-amber-50/90 border-amber-100 text-slate-700 font-medium">地址：台灣高雄市鳳山區鎮西里忠義街132號。提早出發，17:30左右從容到場、搵位同打招呼，18:30開席完全唔趕。</span>
+              <div class="transport-tag"><span class="text-slate-500">交通:</span> 帶長輩建議直接叫計程車／Uber前往，或搭橘線捷運至鳳山站(O12)再步行約10分。</div>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-dot walk"></div>
+            <div class="flex flex-col">
+              <div class="flex items-baseline gap-2 mb-1"><span class="text-sm font-black text-blue-600 font-mono">19:45</span><span class="text-base font-bold text-slate-900"><i class="fa-solid fa-person-walking text-emerald-500 mr-1 text-xs"></i>愛河灣夜景或直接返酒店休息</span></div>
+              <span class="text-sm leading-relaxed p-2 rounded-lg border mb-1 block bg-emerald-50/90 border-emerald-100 text-slate-700 font-medium">晚宴後視乎長輩精神，可以返愛河灣散步睇燈光，或者直接返嬉月酒店休息，唔使勉強留到好夜。</span>
+              <div class="transport-tag"><span class="text-slate-500">交通:</span> 搭車或捷運返回鹽埕／愛河灣一帶。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Day 3 Content（長輩慢活收尾版） -->
+      <div id="day-content-3" class="day-content glass-card mt-2">
+        <div class="flex justify-between items-end mb-6 border-b border-slate-200 pb-3">
+          <div><h2 class="text-lg font-bold text-slate-900 flex items-center">Kaohsiung · 輕鬆收尾與返程<span class="ml-2 text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">Dec 13</span></h2></div>
+        </div>
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-dot food"></div>
+            <div class="flex flex-col">
+              <div class="flex items-baseline gap-2 mb-1"><span class="text-sm font-black text-blue-600 font-mono">10:30</span><span class="text-base font-bold text-slate-900"><i class="fa-solid fa-utensils text-amber-500 mr-1 text-xs"></i>嬉月附近 輕鬆食早午餐</span></div>
+              <span class="text-sm leading-relaxed p-2 rounded-lg border mb-1 block bg-amber-50/90 border-amber-100 text-slate-700 font-medium">唔使趕住周圍轉車奔波，喺鹽埕／酒店附近揀易坐、舒服嘅食肆慢慢食早午餐。</span>
+              <div class="transport-tag"><span class="text-slate-500">步行:</span> 酒店周邊步行即可，節奏輕鬆唔易攰。</div>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-dot walk"></div>
+            <div class="flex flex-col">
+              <div class="flex items-baseline gap-2 mb-1"><span class="text-sm font-black text-blue-600 font-mono">12:30</span><span class="text-base font-bold text-slate-900"><i class="fa-solid fa-apple-whole text-emerald-500 mr-1 text-xs"></i>鹽埕買台灣生果＆手信／威士忌順路睇</span></div>
+              <span class="text-sm leading-relaxed p-2 rounded-lg border mb-1 block bg-emerald-50/90 border-emerald-100 text-slate-700 font-medium">喺鹽埕區買生果同手信，留意唔好拎太多重嘢四圍行；若想睇威士忌（齊侯門／Kavalan／OMAR），建議先確認現貨，唔好喺趕機前嘥時間周圍搵。</span>
+              <div class="transport-tag"><span class="text-slate-500">步行/短程:</span> 圍繞鹽埕區推進，避免跨區折返。</div>
+              <div class="alert-tag"><i class="fa-solid fa-shield-halved"></i> 提醒：出入境請留意動植物檢疫與酒類攜帶規定，16:30 前準時返酒店拎行李！</div>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-dot relax"></div>
+            <div class="flex flex-col">
+              <div class="flex items-baseline gap-2 mb-1"><span class="text-sm font-black text-blue-600 font-mono">15:00</span><span class="text-base font-bold text-slate-900"><i class="fa-solid fa-suitcase-rolling text-pink-500 mr-1 text-xs"></i>返嬉月地景酒店 整理行李＆休息</span></div>
+              <span class="text-sm leading-relaxed p-2 rounded-lg border mb-1 block bg-pink-50/90 border-pink-100 text-slate-700 font-medium">早少少返酒店執拾行李同坐低抖氣，等16:30出發去機場，成個收尾最穩陣。</span>
+              <div class="transport-tag"><span class="text-slate-500">步行:</span> 返鹽埕埔(O2)周邊步行約4分回酒店。</div>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="flex flex-col">
+              <div class="flex items-baseline gap-2 mb-1"><span class="text-sm font-black text-blue-600 font-mono">16:30</span><span class="text-base font-bold text-slate-900">前往 小港機場</span></div>
+              <span class="text-sm leading-relaxed p-2 rounded-lg border mb-1 block bg-white/70 border-slate-200 text-slate-700 font-medium">帶長輩同埋行李建議搭計程車／Uber，或搭捷運紅線直達機場。</span>
+              <div class="transport-tag"><span class="text-slate-500">交通:</span> 捷運約25-30分鐘；帶長輩與行李搭車會更省力。</div>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="flex flex-col">
+              <div class="flex items-baseline gap-2 mb-1"><span class="text-sm font-black text-blue-600 font-mono">19:05</span><span class="text-base font-bold text-slate-900">航班 NX659 起飛</span></div>
+              <span class="text-sm leading-relaxed p-2 rounded-lg border mb-1 block bg-white/70 border-slate-200 text-slate-700 font-medium">平安返回澳門。</span>
+              <div class="transport-tag"><span class="text-slate-500">航班:</span> 預計 20:30 抵達 MFM。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ✈ 航班 (FLIGHT) -->
+    <section id="content-flight" class="tab-content">
+      <h2 class="text-xl font-bold text-slate-900 mb-4 px-1 drop-shadow-sm" style="text-shadow: 0 1px 2px rgba(255,255,255,0.8);">My Flights</h2>
+      
+      <div class="flight-card-minimal">
+        <div class="flight-header">
+          <div class="airline-tag"><i class="fa-solid fa-plane-departure"></i> Macau Air NX668</div>
+          <div class="text-xs font-bold text-slate-500 bg-slate-100 px-2 py-1 rounded">Dec 11</div>
+        </div>
+        <div class="flight-body">
+          <div>
+            <div class="flight-time">12:25</div>
+            <div class="flight-city">Macau MFM</div>
+          </div>
+          <div class="flight-route">
+            <div class="route-line"><i class="fa-solid fa-plane route-plane"></i></div>
+            <div class="text-[10px] text-slate-500 mt-3">1h 25m</div>
+          </div>
+          <div class="text-right">
+            <div class="flight-time">13:50</div>
+            <div class="flight-city">Kaohsiung KHH</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flight-card-minimal">
+        <div class="flight-header">
+          <div class="airline-tag"><i class="fa-solid fa-plane-arrival"></i> Macau Air NX659</div>
+          <div class="text-xs font-bold text-slate-500 bg-slate-100 px-2 py-1 rounded">Dec 13</div>
+        </div>
+        <div class="flight-body">
+          <div>
+            <div class="flight-time">19:05</div>
+            <div class="flight-city">Kaohsiung KHH</div>
+          </div>
+          <div class="flight-route">
+            <div class="route-line"><i class="fa-solid fa-plane route-plane fa-rotate-180"></i></div>
+            <div class="text-[10px] text-slate-500 mt-3">1h 25m</div>
+          </div>
+          <div class="text-right">
+            <div class="flight-time">20:30</div>
+            <div class="flight-city">Macau MFM</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 💰 記帳 (EXPENSE) -->
+    <section id="content-expense" class="tab-content">
+      <div class="glass-card bg-gradient-to-r from-blue-600 to-indigo-600 !border-0 text-white mb-4 shadow-lg shadow-blue-200">
+        <div class="flex justify-between items-start">
+          <div>
+            <div class="text-xs font-bold opacity-90 mb-1 tracking-wider uppercase">Total Expenses (TWD)</div>
+            <div id="total-twd-val" class="text-3xl font-black tracking-tight">NT$ 850</div>
+          </div>
+          <div class="bg-white/20 p-2 rounded-lg backdrop-blur-sm">
+            <i class="fa-solid fa-wallet text-xl"></i>
+          </div>
+        </div>
+        <div class="mt-2 pt-2 border-t border-white/20 text-sm font-bold opacity-95 flex justify-between items-center">
+          <span id="total-mop-val">≈ MOP $212.5</span>
+          <span id="fx-rate-badge" class="text-[11px] bg-white/20 px-2.5 py-0.5 rounded-full">1 MOP ≈ 4.000 TWD</span>
+        </div>
+      </div>
+
+      <!-- 強化：澳門幣及台幣即時匯率計數機 -->
+      <div class="glass-card mb-4">
+        <div class="flex justify-between items-center mb-3">
+          <h2 class="text-base font-bold text-slate-900 flex items-center">
+            <i class="fa-solid fa-calculator text-blue-600 mr-2"></i> MOP ⇄ TWD 即時匯率計數機
+          </h2>
+          <button type="button" id="fetch-fx-btn" class="text-xs font-bold text-blue-600 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-full transition-colors">
+            <i class="fa-solid fa-rotate mr-1"></i> 更新即時匯率
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 gap-2.5 mb-3">
+          <div class="bg-white/95 border border-slate-200 rounded-xl px-3 py-2.5 flex items-center justify-between">
+            <span class="text-xs font-extrabold text-slate-600">澳門幣 (MOP $)</span>
+            <input type="number" id="fx-mop-input" inputmode="decimal" placeholder="輸入 MOP" class="w-36 text-right font-mono text-base font-bold text-slate-900 bg-transparent outline-none">
+          </div>
+          <div class="bg-white/95 border border-blue-200 rounded-xl px-3 py-2.5 flex items-center justify-between">
+            <span class="text-xs font-extrabold text-blue-700">台幣 (NT$)</span>
+            <input type="number" id="fx-twd-input" inputmode="decimal" placeholder="輸入 TWD" class="w-36 text-right font-mono text-base font-bold text-blue-700 bg-transparent outline-none">
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between text-xs text-slate-600 bg-slate-100/90 px-3 py-2 rounded-lg">
+          <span class="font-bold">匯率設定 (1 MOP = TWD)</span>
+          <div class="flex items-center gap-1.5">
+            <input type="number" id="fx-rate-input" step="0.001" value="4.000" class="w-24 bg-white border border-slate-300 rounded-lg px-2 py-1 text-right font-mono font-bold text-slate-900 outline-none focus:ring-2 focus:ring-blue-500">
+            <span id="fx-source-label" class="text-[11px] text-slate-500 font-semibold">預設/自訂</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <h2 class="text-lg font-bold text-slate-900 mb-4">Add Expense</h2>
+        <div class="relative mb-4 flex flex-col">
+          <div class="flex gap-2 mb-2">
+            <button type="button" data-curr="TWD" class="curr-btn flex-1 py-1.5 rounded-lg text-xs font-bold border border-blue-600 bg-blue-600 text-white">台幣 (NT$)</button>
+            <button type="button" data-curr="MOP" class="curr-btn flex-1 py-1.5 rounded-lg text-xs font-bold border border-slate-200 bg-white/80 text-slate-600">澳門幣 (MOP)</button>
+          </div>
+          <div class="relative">
+            <span id="amount-prefix" class="absolute left-3 top-4 text-slate-400 font-bold">$</span>
+            <input id="exp-amount-input" type="number" inputmode="decimal" placeholder="0" class="w-full bg-white border border-slate-200 rounded-xl py-4 pl-8 pr-28 text-2xl font-bold text-slate-900 focus:ring-2 focus:ring-blue-500 outline-none">
+            <span id="exp-equiv-hint" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded-lg">≈ MOP $0.0</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-5 gap-2 mb-4" id="exp-cat-group">
+          <button type="button" data-cat="Dining|🍜" class="cat-btn flex flex-col items-center justify-center p-2 rounded-xl transition-all text-xs font-medium border bg-blue-600 text-white border-blue-600 shadow-md"><span class="text-lg mb-1">🍜</span>Dining</button>
+          <button type="button" data-cat="Transport|🚕" class="cat-btn flex flex-col items-center justify-center p-2 rounded-xl transition-all text-xs font-medium border bg-white/80 text-slate-600 border-slate-200"><span class="text-lg mb-1">🚕</span>Transport</button>
+          <button type="button" data-cat="Hotel|🏨" class="cat-btn flex flex-col items-center justify-center p-2 rounded-xl transition-all text-xs font-medium border bg-white/80 text-slate-600 border-slate-200"><span class="text-lg mb-1">🏨</span>Hotel</button>
+          <button type="button" data-cat="Shopping|🎁" class="cat-btn flex flex-col items-center justify-center p-2 rounded-xl transition-all text-xs font-medium border bg-white/80 text-slate-600 border-slate-200"><span class="text-lg mb-1">🎁</span>Shopping</button>
+          <button type="button" data-cat="Entertain|🎫" class="cat-btn flex flex-col items-center justify-center p-2 rounded-xl transition-all text-xs font-medium border bg-white/80 text-slate-600 border-slate-200"><span class="text-lg mb-1">🎫</span>Entertain</button>
+        </div>
+        <div class="grid grid-cols-4 gap-2 mb-4" id="exp-pay-group">
+          <button type="button" data-pay="Cash" class="pay-btn py-2 px-2 rounded-lg text-xs font-bold border transition-colors border-blue-600 bg-blue-50 text-blue-700 text-center">Cash</button>
+          <button type="button" data-pay="Credit Card" class="pay-btn py-2 px-2 rounded-lg text-xs font-bold border transition-colors border-slate-200 bg-white/80 text-slate-600 text-center">Credit Card</button>
+          <button type="button" data-pay="支付寶" class="pay-btn py-2 px-2 rounded-lg text-xs font-bold border transition-colors border-slate-200 bg-white/80 text-slate-600 text-center">支付寶</button>
+          <button type="button" data-pay="MPay" class="pay-btn py-2 px-2 rounded-lg text-xs font-bold border transition-colors border-slate-200 bg-white/80 text-slate-600 text-center">MPay</button>
+        </div>
+        <div class="flex gap-2">
+          <input id="exp-desc-input" placeholder="Item description" class="flex-1 bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 focus:ring-2 focus:ring-blue-500 outline-none">
+          <button type="button" id="add-exp-btn" class="bg-blue-600 text-white rounded-xl px-5 font-bold shadow-lg shadow-blue-200 active:scale-95 transition-transform"><i class="fa-solid fa-plus"></i></button>
+        </div>
+      </div>
+
+      <div class="pb-4">
+        <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2 px-1 bg-white/60 inline-block rounded">Records</h3>
+        <div id="exp-records-list" class="space-y-2">
+          <div class="bg-white/95 border border-slate-100 rounded-xl p-3 flex justify-between items-center shadow-sm" data-twd="130" data-mop="32.5">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center text-lg">🍜</div>
+              <div><div class="font-bold text-slate-900 text-sm">一沐日飲料</div><div class="text-xs text-slate-500">支付寶</div></div>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="text-right flex flex-col justify-center">
+                <div class="font-bold text-slate-900">NT$130</div><div class="text-[10px] text-blue-600 font-bold leading-tight">MOP $32.5</div>
+              </div>
+              <button type="button" class="del-record-btn w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500"><i class="fa-solid fa-trash-can text-sm"></i></button>
+            </div>
+          </div>
+          <div class="bg-white/95 border border-slate-100 rounded-xl p-3 flex justify-between items-center shadow-sm" data-twd="720" data-mop="180">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center text-lg">🚕</div>
+              <div><div class="font-bold text-slate-900 text-sm">捷運儲值</div><div class="text-xs text-slate-500">MPay</div></div>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="text-right flex flex-col justify-center">
+                <div class="font-bold text-slate-900">NT$720</div><div class="text-[10px] text-blue-600 font-bold leading-tight">MOP $180.0</div>
+              </div>
+              <button type="button" class="del-record-btn w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500"><i class="fa-solid fa-trash-can text-sm"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ℹ 資訊與景點介紹 (INFO) -->
+    <section id="content-info" class="tab-content">
+      <div class="glass-card">
+        <h2 class="text-lg font-bold text-slate-900 mb-4 border-b pb-2">Accommodation Info</h2>
+        <div class="bg-white/90 border border-slate-100 p-4 rounded-xl shadow-sm relative overflow-hidden">
+          <div class="absolute right-0 top-0 p-3 opacity-5 text-6xl pointer-events-none"><i class="fa-solid fa-bed"></i></div>
+          <div class="relative z-10">
+            <div class="flex justify-between items-center mb-2">
+              <h3 class="font-bold text-lg text-slate-900">嬉月地景酒店 (Lunaris)</h3>
+              <span class="text-[10px] font-bold bg-blue-50 text-blue-600 px-2 py-1 rounded-full">Dec 11 - Dec 13</span>
+            </div>
+            <div class="text-sm text-slate-700 mb-1">
+               <i class="fa-solid fa-location-dot mr-2 text-slate-400"></i>鹽埕區五福四路 148 號
+            </div>
+            <div class="text-xs text-emerald-600 pl-5 font-bold"><i class="fa-solid fa-check"></i> 近捷運鹽埕埔站·長輩休息基地</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <h2 class="text-lg font-bold text-slate-900 mb-4 border-b pb-2">Kaohsiung Highlights & Events</h2>
+        
+        <div class="space-y-4">
+          <div class="flex gap-3 items-center bg-white/90 border border-slate-100 p-3 rounded-xl shadow-sm">
+            <img src="https://raw.githubusercontent.com/kerryraquel/KHH/32df8494cbb6c1817443087d85920e44390364d5/thumbnail%E5%AC%89%E6%9C%88%E5%9C%B0%E6%99%AF%E9%85%92%E5%BA%97.jpg" alt="嬉月地景酒店" class="w-16 h-16 rounded-lg object-cover flex-shrink-0">
+            <div>
+              <h3 class="font-bold text-sm text-slate-900">嬉月地景酒店 (Lunaris)</h3>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">位於鹽埕區核心，靠近捷運站與周邊食肆，方便長輩中途返酒店坐低休息。</p>
+            </div>
+          </div>
+
+          <div class="flex gap-3 items-center bg-white/90 border border-slate-100 p-3 rounded-xl shadow-sm">
+            <img src="https://raw.githubusercontent.com/kerryraquel/KHH/32df8494cbb6c1817443087d85920e44390364d5/thumbnail%E9%AB%98%E9%9B%84.webp" alt="高雄" class="w-16 h-16 rounded-lg object-cover flex-shrink-0">
+            <div>
+              <h3 class="font-bold text-sm text-slate-900">鹽埕買台灣生果＆地道採買</h3>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">可選鹽埕區現切盒裝生果或有冷氣、明碼標價嘅全聯超市（如七賢三路／壽星門市），逛起來輕鬆唔使日曬。</p>
+            </div>
+          </div>
+
+          <div class="flex gap-3 items-center bg-white/90 border border-slate-100 p-3 rounded-xl shadow-sm">
+            <img src="https://raw.githubusercontent.com/kerryraquel/KHH/32df8494cbb6c1817443087d85920e44390364d5/thumbnail%E9%A7%81%E4%BA%8C%E7%89%B9%E5%8D%80.jpg" alt="駁二" class="w-16 h-16 rounded-lg object-cover flex-shrink-0">
+            <div>
+              <h3 class="font-bold text-sm text-slate-900">駁二藝術特區</h3>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">港邊路面平坦好行，適合帶長輩慢慢散步或挑靠近輕軌／遮蔭較多嘅區域行下。</p>
+            </div>
+          </div>
+
+          <div class="flex gap-3 items-center bg-white/90 border border-slate-100 p-3 rounded-xl shadow-sm">
+            <img src="https://raw.githubusercontent.com/kerryraquel/KHH/b6ad7a2a85bfad6394f03b3e20599d2d8b1ec484/thumbnail%E5%A4%A7%E6%B8%AF%E6%A9%8B.jpg" alt="大港橋" class="w-16 h-16 rounded-lg object-cover flex-shrink-0">
+            <div>
+              <h3 class="font-bold text-sm text-slate-900">大港橋 (亞洲最長水平旋轉橋)</h3>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">連接駁二與棧貳庫，每日15:00（五-日加開19:00）有旋轉開合秀，黃昏至入夜水岸散步氣氛好。</p>
+            </div>
+          </div>
+
+          <div class="flex gap-3 items-center bg-white/90 border border-slate-100 p-3 rounded-xl shadow-sm">
+            <img src="https://raw.githubusercontent.com/kerryraquel/KHH/32df8494cbb6c1817443087d85920e44390364d5/thumbnail%E8%81%96%E7%8E%8B%E5%BB%9F.jpg" alt="聖王廟與流水宴" class="w-16 h-16 rounded-lg object-cover flex-shrink-0">
+            <div>
+              <h3 class="font-bold text-sm text-slate-900">鳳邑開漳聖王廟 & 流水宴</h3>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">位於鳳山區鎮西里忠義街132號；週六晚宴為 17:30 入場、18:30 開席，帶長輩建議預早搭車出發。</p>
+            </div>
+          </div>
+
+          <div class="flex gap-3 items-center bg-white/90 border border-slate-100 p-3 rounded-xl shadow-sm">
+            <img src="https://raw.githubusercontent.com/kerryraquel/KHH/992279daac0de38615b8cd9ad1fc5bbc181297df/thumbnail%E6%84%9B%E6%B2%B3%E7%95%94%E9%AB%98%E9%9B%84%E6%B5%81%E8%A1%8C%E9%9F%B3%E6%A8%82%E4%B8%AD%E5%BF%83.jpg" alt="愛河畔高雄流行音樂中心" class="w-16 h-16 rounded-lg object-cover flex-shrink-0">
+            <div>
+              <h3 class="font-bold text-sm text-slate-900">愛河灣畔散步 (高流)</h3>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">晚宴後視乎精神前往愛河灣欣賞燈光，或直接返酒店休息，保持體力。</p>
+            </div>
+          </div>
+
+          <div class="flex gap-3 items-center bg-white/90 border border-slate-100 p-3 rounded-xl shadow-sm">
+            <img src="https://raw.githubusercontent.com/kerryraquel/KHH/b6ad7a2a85bfad6394f03b3e20599d2d8b1ec484/thumbnail%E9%BD%8A%E5%80%99%E9%96%80.jpg" alt="齊侯門威士忌" class="w-16 h-16 rounded-lg object-cover flex-shrink-0">
+            <div>
+              <h3 class="font-bold text-sm text-slate-900">齊侯門威士忌 / Kavalan / OMAR</h3>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">台灣在地酒款與限量批次建議先確認現貨再前往，避免週日趕機前周圍撲空。</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="bottom-nav-container">
+    <nav class="bottom-nav">
+      <label for="nav-plan" class="nav-btn label-plan">
+        <i class="fa-solid fa-calendar-day"></i><span>Itinerary</span>
+      </label>
+      <label for="nav-flight" class="nav-btn label-flight">
+        <i class="fa-solid fa-plane"></i><span>Flights</span>
+      </label>
+      <label for="nav-expense" class="nav-btn label-expense">
+        <i class="fa-solid fa-receipt"></i><span>Expenses</span>
+      </label>
+      <label for="nav-info" class="nav-btn label-info">
+        <i class="fa-solid fa-circle-info"></i><span>Info</span>
+      </label>
+    </nav>
+  </div>
+
+  <script>
+    function updateCountdown() {
+      const tripDate = new Date('2026-12-11T13:50:00');
+      const now = new Date();
+      const diff = tripDate - now;
+      const badge = document.getElementById('countdown-badge');
+      
+      if (diff <= 0) {
+        badge.innerText = "行程進行中 🎉";
+        return;
+      }
+      
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      badge.innerText = `出發倒數：${days}天 ${hours}小時`;
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 60000);
+
+    // 記帳與 MOP ⇄ TWD 即時匯率計數機邏輯 (1 MOP = X TWD)
+    (function () {
+      let fxRate = 4.0;
+      let currMode = 'TWD';
+      let catValue = 'Dining|🍜';
+      let payValue = 'Cash';
+
+      const fxMopInput = document.getElementById('fx-mop-input');
+      const fxTwdInput = document.getElementById('fx-twd-input');
+      const fxRateInput = document.getElementById('fx-rate-input');
+      const fxRateBadge = document.getElementById('fx-rate-badge');
+      const fxSourceLabel = document.getElementById('fx-source-label');
+      const fetchFxBtn = document.getElementById('fetch-fx-btn');
+      const expAmountInput = document.getElementById('exp-amount-input');
+      const expDescInput = document.getElementById('exp-desc-input');
+      const expEquivHint = document.getElementById('exp-equiv-hint');
+      const totalTwdEl = document.getElementById('total-twd-val');
+      const totalMopEl = document.getElementById('total-mop-val');
+      const recordsList = document.getElementById('exp-records-list');
+
+      function syncRateLabels() {
+        fxRateBadge.textContent = `1 MOP ≈ ${fxRate.toFixed(3)} TWD`;
+        if (document.activeElement !== fxRateInput) {
+          fxRateInput.value = fxRate.toFixed(3);
+        }
+        updateEquivHint();
+        recalcTotal();
+      }
+
+      function updateEquivHint() {
+        const val = parseFloat(expAmountInput.value);
+        if (isNaN(val) || val <= 0) {
+          expEquivHint.textContent = currMode === 'TWD' ? '≈ MOP $0.0' : '≈ NT$0';
+          return;
+        }
+        if (currMode === 'TWD') {
+          expEquivHint.textContent = `≈ MOP $${(val / fxRate).toFixed(1)}`;
+        } else {
+          expEquivHint.textContent = `≈ NT$${Math.round(val * fxRate).toLocaleString()}`;
+        }
+      }
+
+      function recalcTotal() {
+        let sumTwd = 0;
+        let sumMop = 0;
+        recordsList.querySelectorAll('[data-twd]').forEach(el => {
+          const baseTwd = parseFloat(el.getAttribute('data-twd')) || 0;
+          sumTwd += baseTwd;
+          sumMop += fxRate > 0 ? baseTwd / fxRate : 0;
+        });
+        totalTwdEl.textContent = `NT$ ${Math.round(sumTwd).toLocaleString()}`;
+        totalMopEl.textContent = `≈ MOP $${sumMop.toFixed(1)}`;
+      }
+
+      async function fetchLiveRate() {
+        fxSourceLabel.textContent = '更新中...';
+        try {
+          const res = await fetch('https://open.er-api.com/v6/latest/MOP');
+          const json = await res.json();
+          if (json && json.result === 'success' && json.rates && json.rates.TWD) {
+            fxRate = Number(json.rates.TWD);
+            fxSourceLabel.textContent = '即時匯率';
+            if (fxMopInput.value) {
+              fxTwdInput.value = (parseFloat(fxMopInput.value) * fxRate).toFixed(1);
+            }
+            syncRateLabels();
+            return;
+          }
+        } catch (e) {}
+        fxSourceLabel.textContent = '參考/自訂';
+        syncRateLabels();
+      }
+
+      fxMopInput.addEventListener('input', () => {
+        const m = parseFloat(fxMopInput.value);
+        fxTwdInput.value = isNaN(m) ? '' : (m * fxRate).toFixed(1);
+      });
+
+      fxTwdInput.addEventListener('input', () => {
+        const t = parseFloat(fxTwdInput.value);
+        fxMopInput.value = isNaN(t) || fxRate <= 0 ? '' : (t / fxRate).toFixed(2);
+      });
+
+      fxRateInput.addEventListener('input', () => {
+        const r = parseFloat(fxRateInput.value);
+        if (!isNaN(r) && r > 0) {
+          fxRate = r;
+          fxSourceLabel.textContent = '自訂匯率';
+          if (fxMopInput.value) {
+            fxTwdInput.value = (parseFloat(fxMopInput.value) * fxRate).toFixed(1);
+          }
+          syncRateLabels();
+        }
+      });
+
+      fetchFxBtn.addEventListener('click', fetchLiveRate);
+
+      document.querySelectorAll('.curr-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currMode = btn.getAttribute('data-curr');
+          document.querySelectorAll('.curr-btn').forEach(b => {
+            const active = b.getAttribute('data-curr') === currMode;
+            b.className = `curr-btn flex-1 py-1.5 rounded-lg text-xs font-bold border ${active ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-200 bg-white/80 text-slate-600'}`;
+          });
+          updateEquivHint();
+        });
+      });
+
+      expAmountInput.addEventListener('input', updateEquivHint);
+
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          catValue = btn.getAttribute('data-cat');
+          document.querySelectorAll('.cat-btn').forEach(b => {
+            const active = b.getAttribute('data-cat') === catValue;
+            b.className = `cat-btn flex flex-col items-center justify-center p-2 rounded-xl transition-all text-xs font-medium border ${active ? 'bg-blue-600 text-white border-blue-600 shadow-md' : 'bg-white/80 text-slate-600 border-slate-200'}`;
+          });
+        });
+      });
+
+      document.querySelectorAll('.pay-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          payValue = btn.getAttribute('data-pay');
+          document.querySelectorAll('.pay-btn').forEach(b => {
+            const active = b.getAttribute('data-pay') === payValue;
+            b.className = `pay-btn py-2 px-2 rounded-lg text-xs font-bold border transition-colors ${active ? 'border-blue-600 bg-blue-50 text-blue-700' : 'border-slate-200 bg-white/80 text-slate-600'} text-center`;
+          });
+        });
+      });
+
+      function bindDeleteButtons() {
+        recordsList.querySelectorAll('.del-record-btn').forEach(btn => {
+          btn.onclick = () => {
+            const card = btn.closest('[data-twd]');
+            if (card) card.remove();
+            recalcTotal();
+          };
+        });
+      }
+
+      document.getElementById('add-exp-btn').addEventListener('click', () => {
+        const rawAmt = parseFloat(expAmountInput.value);
+        if (isNaN(rawAmt) || rawAmt <= 0) return;
+
+        const twdAmt = currMode === 'MOP' ? rawAmt * fxRate : rawAmt;
+        const mopAmt = currMode === 'MOP' ? rawAmt : rawAmt / fxRate;
+        const [, emoji] = catValue.split('|');
+        const title = expDescInput.value.trim() || catValue.split('|')[0];
+
+        const row = document.createElement('div');
+        row.className = 'bg-white/95 border border-slate-100 rounded-xl p-3 flex justify-between items-center shadow-sm';
+        row.setAttribute('data-twd', String(twdAmt));
+        row.innerHTML = `
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center text-lg">${emoji}</div>
+            <div><div class="font-bold text-slate-900 text-sm">${title}</div><div class="text-xs text-slate-500">${payValue}</div></div>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="text-right flex flex-col justify-center">
+              <div class="font-bold text-slate-900">${currMode === 'MOP' ? `MOP $${rawAmt.toFixed(1)}` : `NT$${Math.round(rawAmt).toLocaleString()}`}</div>
+              <div class="text-[10px] text-blue-600 font-bold leading-tight">${currMode === 'MOP' ? `NT$${Math.round(twdAmt).toLocaleString()}` : `MOP $${mopAmt.toFixed(1)}`}</div>
+            </div>
+            <button type="button" class="del-record-btn w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500"><i class="fa-solid fa-trash-can text-sm"></i></button>
+          </div>
+        `;
+        recordsList.prepend(row);
+        expAmountInput.value = '';
+        expDescInput.value = '';
+        updateEquivHint();
+        bindDeleteButtons();
+        recalcTotal();
+      });
+
+      bindDeleteButtons();
+      syncRateLabels();
+      fetchLiveRate();
+    })();
+  </script>
+</body>
+</html>
